@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "63694775559",
+    "project_id": "tracer-alumni-f1b67",
+    "storage_bucket": "tracer-alumni-f1b67.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:63694775559:android:fc193abbe3c84ae86dd1a2",
+        "android_client_info": {
+          "package_name": "com.company.traceralumni"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_o_uo4nbdHDDSUBVnbFbRMPfJnaIBN80"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:63694775559:android:79008d37eb1f45936dd1a2",
+        "android_client_info": {
+          "package_name": "com.example.tracer_alumni"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_o_uo4nbdHDDSUBVnbFbRMPfJnaIBN80"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:63694775559:android:dc16a9e11fba164d6dd1a2",
+        "android_client_info": {
+          "package_name": "com.example.tracer_study"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_o_uo4nbdHDDSUBVnbFbRMPfJnaIBN80"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
