@@ -1,19 +1,54 @@
-class Alumni {
-  final String id;
-  final String name;
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class AlumniModel {
+  final String uid;
+  final String nama;
+  final String nim;
+  final String jurusan;
+  final int tahunLulus;
   final String status;
+  final String email;
+  final String noHp;
+  final Timestamp? createdAt;
 
-  Alumni({required this.id, required this.name, required this.status});
+  AlumniModel({
+    required this.uid,
+    required this.nama,
+    required this.nim,
+    required this.jurusan,
+    required this.tahunLulus,
+    required this.status,
+    required this.email,
+    required this.noHp,
+    this.createdAt,
+  });
 
-  factory Alumni.fromJson(Map<String, dynamic> json) {
-    return Alumni(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      status: json['status'] ?? '',
+  factory AlumniModel.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return AlumniModel(
+      uid: data['uid'],
+      nama: data['nama'],
+      nim: data['npm'],
+      jurusan: data['jurusan'],
+      tahunLulus: data['tahunLulus'],
+      status: data['status'],
+      email: data['email'],
+      noHp: data['noHp'],
+      createdAt: data['createdAt'],
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {'id': id, 'name': name, 'status': status};
+  Map<String, dynamic> toFirestore() {
+    return {
+      'uid': uid,
+      'nama': nama,
+      'nim': nim,
+      'jurusan': jurusan,
+      'tahunLulus': tahunLulus,
+      'status': status,
+      'email': email,
+      'noHp': noHp,
+      'createdAt': createdAt,
+    };
   }
 }

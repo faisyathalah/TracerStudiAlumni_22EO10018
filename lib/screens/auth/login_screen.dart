@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -8,25 +10,49 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
-  // Fungsi login dummy
-  void _login() {
-    String email = emailController.text.trim();
-    String password = passwordController.text.trim();
+  Future<void> _login(String expectedRole) async {
+    try {
+      final res = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
 
-    // ✅ Jika admin
-    if (email == "admin@unugha.ac.id" && password == "admin123") {
-      Navigator.pushReplacementNamed(context, '/admin-dashboard');
-    } else {
-      // ✅ Selain itu (termasuk kosong atau teks apa pun)
-      Navigator.pushReplacementNamed(context, '/dashboard');
+      final uid = res.user!.uid;
+
+      final userDoc =
+          await FirebaseFirestore.instance.collection('users').doc(uid).get();
+
+      final role = userDoc['role'];
+
+      if (!mounted) return;
+
+      if (role != expectedRole) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Role tidak sesuai')));
+        return;
+      }
+
+      Navigator.pushReplacementNamed(
+        context,
+        role == 'admin' ? '/admin-dashboard' : '/dashboard',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Login gagal')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final selectedRole =
+        (ModalRoute.of(context)?.settings.arguments as String?) ?? 'alumni';
+
     return Scaffold(
       backgroundColor: const Color(0xFF00A6FF),
       body: SafeArea(
@@ -34,125 +60,51 @@ class _LoginScreenState extends State<LoginScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // 👩‍🎓👨‍🎓 Gambar Wisuda
                 Image.asset('assets/images/alumni.png', height: 180),
-                const SizedBox(height: 16),
-
-                const Text(
-                  'Tracer Study\nAlumni',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
                 const SizedBox(height: 30),
-
-                // 🔹 Kotak putih (Form)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 25,
-                  ),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(
                     children: [
-                      // Email / NIM Field
                       TextField(
                         controller: emailController,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           hintText: 'Email / NIM',
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
                         ),
                       ),
                       const SizedBox(height: 15),
-
-                      // Password Field
                       TextField(
                         controller: passwordController,
                         obscureText: true,
-                        decoration: InputDecoration(
-                          hintText: 'Password',
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
+                        decoration: const InputDecoration(hintText: 'Password'),
                       ),
                       const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: () => _login(selectedRole),
+                        child: const Text('Login'),
+                      ),
 
-                      // Tombol Login
-                      SizedBox(
-                        width: double.infinity,
-                        height: 40,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF00A6FF),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          onPressed: _login,
-                          child: const Text(
-                            'Login',
-                            style: TextStyle(color: Colors.white),
-                          ),
+                      // 👇 TAMBAHAN REGISTER (TANPA NGUBAH DESAIN)
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pushNamed(
+                            context,
+                            '/register',
+                            arguments: selectedRole,
+                          );
+                        },
+                        child: const Text(
+                          'Belum punya akun? Daftar',
+                          style: TextStyle(color: Colors.black54),
                         ),
                       ),
-
-                      const SizedBox(height: 15),
-
-                      // Register & Lupa Password
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          // 🔹 Register bisa diklik
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.pushNamed(context, '/register');
-                            },
-                            child: const Text(
-                              'Register',
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 13,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                          ),
-                          // 🔹 Lupa Password (belum aktif, bisa ditambahkan nanti)
-                          const Text(
-                            'Lupa Password?',
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
-                          ),
-                        ],
-                      ),
                     ],
-                  ),
-                ),
-
-                const SizedBox(height: 25),
-
-                const Text(
-                  'UNIVERSITAS NAHDLATUL ULAMA AL GHAZALI CILACAP',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],

@@ -12,10 +12,7 @@ class ChooseLoginScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset(
-                'assets/images/alumni.png', // gambar dua wisudawan
-                height: 200,
-              ),
+              Image.asset('assets/images/alumni.png', height: 200),
               const SizedBox(height: 20),
               const Text(
                 'Tracer Study\nAlumni',
@@ -38,8 +35,11 @@ class ChooseLoginScreen extends StatelessWidget {
                   children: [
                     ElevatedButton.icon(
                       onPressed: () {
-                        // Arahkan ke halaman login (untuk admin)
-                        Navigator.pushNamed(context, '/login');
+                        Navigator.pushNamed(
+                          context,
+                          '/login',
+                          arguments: 'admin',
+                        );
                       },
                       icon: const Icon(Icons.admin_panel_settings),
                       label: const Text('Login Sebagai Admin'),
@@ -54,8 +54,11 @@ class ChooseLoginScreen extends StatelessWidget {
                     const SizedBox(height: 15),
                     ElevatedButton.icon(
                       onPressed: () {
-                        // Arahkan ke halaman login (untuk alumni)
-                        Navigator.pushNamed(context, '/login');
+                        Navigator.pushNamed(
+                          context,
+                          '/login',
+                          arguments: 'alumni',
+                        );
                       },
                       icon: const Icon(Icons.person),
                       label: const Text('Login Sebagai Alumni'),
